@@ -1,6 +1,12 @@
 [build]
   publish = "."
 
-[[edge_functions]]
-  path = "/api/*"
-  function = "roblox-proxy"
+[[redirects]]
+  from = "/abrir.html"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/abrir"
+  to = "/index.html"
+  status = 200

@@ -2,123 +2,50 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Navegador</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#101513">
+<title>Acceso con passkey</title>
 <style>
-  html,body{margin:0;height:100%;background:#0f0f11;font-family:system-ui,sans-serif;color:#e8e8ea}
-  #shell{display:flex;flex-direction:column;height:100%}
-  #bar{display:flex;gap:8px;align-items:center;padding:8px;background:#1f1f22}
-  #bar button,#bar a{background:#2b2b30;border:0;color:#e8e8ea;border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;text-decoration:none}
-  #url{flex:1;min-width:0;background:#121214;border:1px solid #333;color:#e8e8ea;border-radius:8px;padding:9px 12px;font-size:13px}
-  iframe{flex:1;width:100%;border:0;background:#fff}
-  #panel{position:fixed;inset:0;background:#0f0f11f2;display:none;flex-direction:column;padding:12px;box-sizing:border-box;z-index:9;overflow:auto}
-  #panel.on{display:flex}
-  #panel h2{font-size:14px;margin:0 0 8px}
-  #panel textarea{height:180px;background:#121214;color:#d8ffd8;border:1px solid #333;border-radius:8px;padding:10px;font:12px/1.45 ui-monospace,monospace}
-  #panel .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-  #panel .row button{width:auto;height:auto;padding:9px 14px}
-  #panel pre{background:#121214;border:1px solid #333;border-radius:8px;padding:10px;font-size:11px;white-space:pre-wrap;overflow:auto}
-  .ok{color:#5ad46e}.bad{color:#ff6b6b}.muted{color:#8a8a92;font-size:12px}
-  table{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}
-  td{border-bottom:1px solid #26262a;padding:5px;word-break:break-all}
+  :root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f4f8f4;background:#101513}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px}
+  main{width:min(100%,40rem);border:1px solid #39473f;border-radius:22px;overflow:hidden;background:#19221e}
+  .graphic{min-height:166px;display:grid;place-items:center;color:#bdfcce;background-color:#131d18;background-image:linear-gradient(#304139 1px,transparent 1px),linear-gradient(90deg,#304139 1px,transparent 1px);background-size:24px 24px;background-position:center;border-bottom:1px solid #39473f}
+  .badge{display:grid;place-items:center;width:82px;height:82px;border:1px solid #6d987b;border-radius:50%;background:#192b21;box-shadow:0 0 0 10px #131d18}
+  .content{padding:clamp(20px,6vw,44px)}
+  .domain{margin:0 0 12px;font:700 0.78rem/1.4 ui-monospace,monospace;letter-spacing:.09em;color:#bdfcce}
+  h1{margin:0;font-size:clamp(1.65rem,6vw,2.6rem);line-height:1.12;letter-spacing:-.035em}
+  p{line-height:1.6;color:#c4d2c8}
+  a{color:#bdfcce;text-underline-offset:.22em}
+  a:focus-visible{outline:2px solid #f4f8f4;outline-offset:4px}
+  .action{display:flex;justify-content:space-between;align-items:center;gap:12px;width:fit-content;min-height:48px;padding:12px 16px;margin-top:24px;border-radius:9px;background:#bdfcce;color:#14261b;text-decoration:none;font-weight:750}
+  .action:hover{background:#d6ffe1}
+  .help{border-top:1px solid #39473f;margin:24px 0 0;padding-top:16px;font-size:.9rem}
 </style>
-  <a href="/abrir.html">📄</a>
 </head>
 <body>
-<div id="shell">
-  <div id="bar">
-    <button id="back">←</button>
-    <button id="reload">⟳</button>
-    <input id="url" value="https://www.roblox.com/home" spellcheck="false" autocapitalize="off">
-    <button id="go">→</button>
-    <button id="key">🔑</button>
+<main>
+  <div class="graphic" aria-hidden="true">
+    <div class="badge">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M29 7a11 11 0 0 0-9.9 15.8L8 34v6h6l3-3v-4h4l5-5a11 11 0 1 0 3-21Z"/>
+        <circle cx="32" cy="16" r="2.5"/>
+      </svg>
+    </div>
   </div>
-  <iframe id="view" src="https://www.roblox.com/home"
-    allow="publickey-credentials-get *; clipboard-write; clipboard-read; fullscreen; autoplay"></iframe>
-</div>
-
-<div id="panel">
-  <h2>Passkey — importar / exportar</h2>
-  <p class="muted">DevTools → ⋮ → More tools → WebAuthn → Export. Pega el JSON aquí.</p>
-  <textarea id="in" spellcheck="false" placeholder='{ "credentials": [ { "credentialId": "...", ... } ] }'></textarea>
-  <div class="row">
-    <button id="val">Validar</button>
-    <button id="norm">Normalizar</button>
-    <button id="py">Generar Python</button>
-    <button id="dl">Descargar</button>
-    <button id="close">Cerrar</button>
+  <div class="content">
+    <p class="domain">www.roblox.com</p>
+    <h1>Entra a Roblox con tu passkey</h1>
+    <p>Abre el inicio de sesión oficial y elige tu passkey guardada. En una computadora, haz clic en el campo de nombre de usuario para ver las opciones de passkey.</p>
+    <a class="action" href="https://www.roblox.com/login">Ir al inicio de sesión de Roblox <span aria-hidden="true">→</span></a>
+    <p class="help">¿Aún no tienes passkey? <a href="https://en.help.roblox.com/hc/es/articles/20669991483156-Iniciar-sesi%C3%B3n-con-una-clave-de-acceso">Consulta cómo configurarla en Roblox</a>.</p>
   </div>
-  <div id="out"></div>
-</div>
-
+</main>
 <script>
-const $ = id => document.getElementById(id);
-const view = $("view"), url = $("url");
-const goTo = v => { view.src = /^https?:\/\//.test(v) ? v : "https://" + v; };
-$("go").onclick = () => goTo(url.value.trim());
-url.addEventListener("keydown", e => { if (e.key === "Enter") goTo(url.value.trim()); });
-$("back").onclick = () => { try { view.contentWindow.history.back(); } catch (_) {} };
-$("reload").onclick = () => { view.src = view.src; };
-$("key").onclick = () => $("panel").classList.add("on");
-$("close").onclick = () => $("panel").classList.remove("on");
-
-const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
-const REQ = ["credentialId","privateKey","rpId","signCount","userHandle","userName","isResidentCredential"];
-function parse() {
-  const raw = $("in").value.trim();
-  if (!raw) throw new Error("vacío");
-  const o = JSON.parse(raw);
-  const l = Array.isArray(o) ? o : (o.credentials || [o]);
-  if (!l.length) throw new Error("sin credenciales");
-  return l;
-}
-function check(c, i) {
-  const e = [];
-  for (const k of REQ) if (c[k] === undefined || c[k] === null) e.push("falta " + k);
-  if (c.rpId && c.rpId !== "roblox.com") e.push("rpId no es roblox.com");
-  if (c.credentialId && !B64.test(c.credentialId)) e.push("credentialId no es base64");
-  if (c.credentialId && atob(c.credentialId).length !== 32) e.push("credentialId no son 32 bytes");
-  if (c.privateKey) {
-    if (!B64.test(c.privateKey)) e.push("privateKey no es base64");
-    else if (!atob(c.privateKey).startsWith("\x30\x81\x87\x02\x01\x00\x30\x13\x06\x07\x2a\x86\x48\xce\x3d\x02\x01\x06\x08\x2a\x86\x48\xce\x3d\x03\x01\x07")) e.push("privateKey no es PKCS#8 ES256");
-  }
-  if (c.userHandle && !B64.test(c.userHandle)) e.push("userHandle no es base64");
-  if (c.isResidentCredential !== true) e.push("isResidentCredential debe ser true");
-  return { i, user: c.userName || "?", e };
-}
-function render() {
-  let l; try { l = parse(); } catch (err) { $("out").innerHTML = '<p class="bad">JSON inválido: ' + err.message + "</p>"; return null; }
-  const r = l.map(check), bad = r.filter(x => x.e.length).length;
-  $("out").innerHTML = r.map(x => "<table><tr><td>credencial " + x.i + "</td><td class='" + (x.e.length?"bad":"ok") + "'>" + (x.e.length ? x.e.join(" · ") : "correcta") + "</td></tr><tr><td>cuenta</td><td>" + x.user + "</td></tr></table>").join("") +
-    "<p class='" + (bad?"bad":"ok") + "'>" + (l.length - bad) + "/" + l.length + " válidas</p>";
-  return bad ? null : l;
-}
-$("val").onclick = render;
-$("norm").onclick = () => {
-  let l; try { l = parse(); } catch { return; }
-  $("in").value = JSON.stringify({ credentials: l.map(c => ({
-    backupEligibility: !!c.backupEligibility, backupState: !!c.backupState,
-    credentialId: c.credentialId, isResidentCredential: c.isResidentCredential !== false,
-    privateKey: c.privateKey, rpId: c.rpId || "roblox.com",
-    signCount: Number.isInteger(c.signCount) ? c.signCount : 1,
-    userDisplayName: c.userDisplayName || c.userName || "",
-    userHandle: c.userHandle, userName: c.userName || c.userDisplayName || ""
-  })) }, null, 2);
-  render();
-};
-$("py").onclick = () => {
-  const l = render(); if (!l) return;
-  $("out").insertAdjacentHTML("beforeend", "<pre>import json\nfrom selenium import webdriver\n\ncreds_json = json.loads(\"\"\"\n" +
-    JSON.stringify({ credentials: l }, null, 2) + "\n\"\"\")\n\ndriver = webdriver.Chrome()\ndriver.execute_cdp_cmd(\"WebAuthn.enable\", {\"enableUI\": True})\nauth = driver.execute_cdp_cmd(\"WebAuthn.addVirtualAuthenticator\", {\"options\": {\"protocol\": \"ctap2\", \"transport\": \"internal\", \"hasResidentKey\": True, \"hasUserVerification\": True, \"isUserVerified\": True, \"automaticPresenceSimulation\": True}})\nfor cred in creds_json[\"credentials\"]:\n    driver.execute_cdp_cmd(\"WebAuthn.addCredential\", {\"authenticatorId\": auth[\"authenticatorId\"], \"credential\": cred})\n    print(\"PASSKEY LOADED FOR USER\", cred.get(\"userName\"))\ndriver.get(\"https://www.roblox.com/login\")\ninput(\"Press Enter to close...\")</pre>");
-};
-$("dl").onclick = () => {
-  const l = parse();
-  const b = new Blob([JSON.stringify({ credentials: l }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(b);
-  a.download = (l[0].userName || "passkey") + ".json";
-  a.click(); URL.revokeObjectURL(a.href);
-};
+try {
+  localStorage.removeItem("pk");
+} catch {}
 </script>
 </body>
 </html>
