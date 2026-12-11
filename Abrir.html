@@ -2,66 +2,81 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Passkey</title>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:#0f0f11;color:#e8e8ea;font:13px/1.5 system-ui,sans-serif}
-  #paste{padding:16px}
-  h1{font-size:17px;margin:0 0 4px}
-  p.muted{color:#8a8a92;font-size:12px;margin:0 0 12px}
-  textarea{width:100%;height:200px;background:#121214;color:#d8ffd8;border:1px solid #333;border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,monospace;resize:vertical}
-  .row{display:flex;gap:8px;margin-top:10px}
-  button{flex:1;background:#2b2b30;border:0;color:#e8e8ea;border-radius:10px;padding:13px;font-size:14px;cursor:pointer}
-  button.p{background:#3a6df0}
-  button:disabled{opacity:.45}
-  #msg{margin-top:12px;font-size:12px}
-  .ok{color:#5ad46e}.bad{color:#ff6b6b}
-  #browse{display:none;flex-direction:column;height:100%}
-  #browse.on{display:flex}
+  html,body{margin:0;height:100%;background:#0f0f11;color:#e8e8ea;font:13px/1.5 system-ui,sans-serif;overscroll-behavior-y:none;overflow:hidden}
   #bar{display:flex;gap:8px;align-items:center;padding:8px;background:#1f1f22}
   #bar button,#bar a{flex:0 0 auto;background:#2b2b30;border:0;color:#e8e8ea;border-radius:8px;width:34px;height:34px;font-size:16px;display:grid;place-items:center;text-decoration:none;padding:0}
   #url{flex:1;min-width:0;background:#121214;border:1px solid #333;color:#e8e8ea;border-radius:8px;padding:9px 12px;font-size:13px}
   #who{background:#1f1f22;color:#8a8a92;font-size:11px;padding:4px 10px;display:none}
-  iframe{flex:1;width:100%;border:0;background:#fff}
+  iframe{width:100%;border:0;background:#fff;height:calc(100% - 50px);display:block}
+  #key{position:fixed;right:14px;bottom:14px;z-index:20;width:52px;height:52px;border-radius:50%;border:0;background:#3a6df0;color:#fff;font-size:22px;box-shadow:0 4px 14px #0008;display:grid;place-items:center}
+  #panel{position:fixed;inset:0;z-index:30;background:#0009;display:none;align-items:flex-end}
+  #panel.on{display:flex}
+  #sheet{width:100%;background:#16161a;border-radius:16px 16px 0 0;padding:16px;max-height:85%;overflow:auto}
+  h1{font-size:15px;margin:0 0 4px}
+  p.muted{color:#8a8a92;font-size:12px;margin:0 0 10px}
+  textarea{width:100%;height:150px;background:#121214;color:#d8ffd8;border:1px solid #333;border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,monospace}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .row button{flex:1;background:#2b2b30;border:0;color:#e8e8ea;border-radius:10px;padding:13px;font-size:14px}
+  .row button.p{background:#3a6df0}
+  #msg{margin-top:12px;font-size:12px}
+  #msg:empty{display:none}
+  .ok{color:#5ad46e}.bad{color:#ff6b6b}
 </style>
 </head>
 <body>
 
-<div id="paste">
-  <h1>Passkey</h1>
-  <p class="muted">Pega el JSON o el script de Selenium completo.</p>
-  <textarea id="in" spellcheck="false" placeholder='{"credentials":[{"credentialId":"...","rpId":"roblox.com",...}]}'></textarea>
-  <div class="row">
-    <button id="go" class="p">Abrir Roblox</button>
-    <button id="cookie">Cookie</button>
-  </div>
-  <div id="msg"></div>
+<div id="who"></div>
+
+<div id="bar">
+  <button id="back">←</button>
+  <button id="reload">⟳</button>
+  <input id="url" value="https://www.roblox.com/home" spellcheck="false" autocapitalize="off" enterkeyhint="go">
+  <button id="go2">→</button>
+  <a id="tab" href="https://www.roblox.com/home" target="_blank">↗</a>
 </div>
 
-<div id="browse">
-  <div id="who"></div>
-  <div id="bar">
-    <button id="back">←</button>
-    <button id="reload">⟳</button>
-    <input id="url" value="https://www.roblox.com/home" spellcheck="false" autocapitalize="off">
-    <button id="go2">→</button>
-    <a id="tab" href="https://www.roblox.com/home" target="_blank">↗</a>
+<iframe id="view" src="/api/p/www.roblox.com/home" allow="publickey-credentials-get *; clipboard-write; clipboard-read; fullscreen; autoplay"></iframe>
+
+<button id="key" aria-label="Passkey">🔑</button>
+
+<div id="panel">
+  <div id="sheet">
+    <h1>Passkey</h1>
+    <p class="muted">Pega el JSON o el script de Selenium completo.</p>
+    <textarea id="in" spellcheck="false" placeholder='{"credentials":[{"credentialId":"...","rpId":"roblox.com",...}]}'></textarea>
+    <div class="row">
+      <button id="go" class="p">Abrir Roblox</button>
+      <button id="cookie">Cookie</button>
+    </div>
+    <div id="msg"></div>
   </div>
-  <iframe id="view" allow="publickey-credentials-get *; clipboard-write; clipboard-read; fullscreen; autoplay"></iframe>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
-const msg = (t, cls) => { $("msg").className = cls; $("msg").textContent = t; };
+const msg = (t, c) => { $("msg").className = c; $("msg").textContent = t; };
 
-// "hola" -> roblox.com/home ; "roblox.com" -> https://roblox.com ; URL completa igual
+// "free fire" -> roblox.com/freefire ; "roblox.com/games" -> https://roblox.com/games
 function normalize(v) {
   v = v.trim();
   if (!v) return "https://www.roblox.com/home";
-  if (!v.includes(".")) return "https://www.roblox.com/home";
-  if (!/^https?:\/\//.test(v)) v = "https://" + v;
-  return v;
+  if (/^https?:\/\//i.test(v)) return v;
+  if (!/\s/.test(v) && v.includes(".")) return "https://" + v;
+  const slug = v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]+/g, "");
+  return "https://www.roblox.com/" + (slug || "home");
+}
+
+function toProxy(u) { const x = new URL(u); return "/api/p/" + x.host + x.pathname + x.search; }
+
+function navega(v) {
+  const x = normalize(v);
+  $("url").value = x;
+  $("view").src = toProxy(x);
+  $("tab").href = x;
 }
 
 function extract(raw) {
@@ -75,46 +90,49 @@ function extract(raw) {
 function validate(l) {
   const c = l[0];
   if (c.rpId !== "roblox.com") throw new Error("rpId no es roblox.com");
-  if (!c.credentialId || !/^[A-Za-z0-9+/]+={0,2}$/.test(c.credentialId)) throw new Error("credentialId inválido");
-  if (!c.privateKey || !/^[A-Za-z0-9+/]+={0,2}$/.test(c.privateKey)) throw new Error("privateKey inválida");
+  if (!c.credentialId) throw new Error("credentialId inválido");
+  if (!c.privateKey) throw new Error("privateKey inválida");
   return c;
 }
 
-function show(url, account) {
-  $("paste").style.display = "none";
-  $("browse").classList.add("on");
-  if (account) { $("who").style.display = "block"; $("who").textContent = "Cuenta: " + account; }
-  const u = normalize(url);
-  $("url").value = u;
-  $("view").src = u;
-  $("tab").href = u;
-  $("back").onclick = () => { try { $("view").contentWindow.history.back(); } catch (_) {} };
-  $("reload").onclick = () => { $("view").src = $("view").src; };
-  $("go2").onclick = () => { const x = normalize($("url").value); $("url").value = x; $("view").src = x; $("tab").href = x; };
-  $("url").addEventListener("keydown", e => { if (e.key === "Enter") $("go2").click(); });
-  $("url").addEventListener("change", () => { $("tab").href = normalize($("url").value); });
-}
+$("key").onclick = () => $("panel").classList.toggle("on");
+$("panel").onclick = e => { if (e.target.id === "panel") $("panel").classList.remove("on"); };
+
+$("back").onclick = () => { try { $("view").contentWindow.history.back(); } catch (_) {} };
+$("reload").onclick = () => { try { $("view").contentWindow.location.reload(); } catch (_) { $("view").src = toProxy($("url").value); } };
+$("go2").onclick = () => navega($("url").value);
+$("url").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("go2").click(); } });
 
 $("go").onclick = () => {
   const raw = $("in").value.trim();
-  if (!raw) { msg("Pega primero el passkey.", "bad"); show(""); return; }
+  if (!raw) return msg("Pega primero el passkey.", "bad");
   let c;
-  try { c = validate(extract(raw)); } catch (e) { msg(e.message, "bad"); show(""); return; }
+  try { c = validate(extract(raw)); } catch (e) { return msg(e.message, "bad"); }
   localStorage.setItem("pk", raw);
-  msg("Passkey válido para " + (c.userName || "la cuenta"), "ok");
-  show("", c.userName);
+  $("who").style.display = "block";
+  $("who").textContent = "Cuenta: " + (c.userName || "?");
+  msg("");
+  $("panel").classList.remove("on");
+  navega("");
 };
 
 $("cookie").onclick = async () => {
   const r = await fetch("/api/_cookie");
   const j = await r.json();
-  if (!j.cookie) return msg("Sin cookie todavía. Usa /api/_cookie después de un login por el proxy.", "bad");
+  if (!j.cookie) return msg("Sin cookie todavía.", "bad");
   try { await navigator.clipboard.writeText(j.cookie); msg("Cookie copiada.", "ok"); }
   catch { msg(j.cookie, "ok"); }
 };
 
 const saved = localStorage.getItem("pk");
-if (saved) $("in").value = saved;
+if (saved) {
+  $("in").value = saved;
+  try {
+    const c = validate(extract(saved));
+    $("who").style.display = "block";
+    $("who").textContent = "Cuenta: " + (c.userName || "?");
+  } catch (_) {}
+}
 </script>
 </body>
 </html>
