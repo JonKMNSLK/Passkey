@@ -3,26 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Roblox · Vista previa</title>
-<style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;background:#0f0f11;color:#e8e8ea;font:13px/1.5 system-ui,sans-serif}
-  .bar{display:flex;gap:8px;align-items:center;min-width:0;padding:8px;background:#1f1f22;border-bottom:1px solid #34343c}
-  .bar a{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:#2b2b30;color:inherit;font-size:18px;text-decoration:none}
-  .address{flex:1;min-width:0;padding:8px 12px;border:1px solid #34343c;border-radius:8px;background:#121214;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  main{display:grid;place-items:center;padding:22px}
-  .preview{width:min(100%,30rem);margin:0;text-align:center}
-  svg{display:block;width:100%;height:auto;border:1px solid #34343c;border-radius:12px;background:#181a22}
-  h1{margin:16px 0 4px;font-size:clamp(1.2rem,4vw,1.6rem)}
-  p{margin:0;color:#b5b5bf}
-  .open{display:inline-block;margin-top:16px;padding:10px 16px;border-radius:8px;background:#a9bbff;color:#181d31;font-weight:700;text-decoration:none}
-  a:focus-visible{outline:2px solid #d8dfff;outline-offset:3px}
-  a:hover{text-decoration:underline}
-</style>
+<meta name="referrer" content="no-referrer">
+<title>Passkey</title>
+<link rel="stylesheet" href="/navegador.css">
+<script src="/panel-passkey.js" defer></script>
 </head>
 <body>
 <nav class="bar" aria-label="Navegación">
   <a href="/" aria-label="Volver al inicio">←</a>
+  <a href="/abrir.html" aria-label="Recargar subweb">⟳</a>
   <span class="address">https://www.roblox.com/home</span>
   <a href="https://www.roblox.com/home" target="_blank" rel="noopener noreferrer" aria-label="Abrir Roblox en otra pestaña">↗</a>
 </nav>
@@ -41,5 +30,14 @@
     <a class="open" href="https://www.roblox.com/login" target="_blank" rel="noopener noreferrer">Entrar a Roblox con passkey ↗</a>
   </div>
 </main>
+<button type="button" class="key" data-passkey aria-label="Abrir panel de passkey" aria-haspopup="dialog">🔑</button>
+<dialog class="panel sheet" id="passkey" aria-labelledby="passkey-title">
+  <h2 id="passkey-title">Passkey</h2>
+  <p>Elige tu passkey guardada en el inicio de sesión oficial de Roblox. No necesitas copiarla ni pegarla aquí.</p>
+  <div class="row">
+    <a class="open" href="https://www.roblox.com/login" target="_blank" rel="noopener noreferrer">Abrir Roblox ↗</a>
+    <form method="dialog"><button type="submit" autofocus>Cerrar</button></form>
+  </div>
+</dialog>
 </body>
 </html>

@@ -2,50 +2,34 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#101513">
-<title>Acceso con passkey</title>
-<style>
-  :root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f4f8f4;background:#101513}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px}
-  main{width:min(100%,40rem);border:1px solid #39473f;border-radius:22px;overflow:hidden;background:#19221e}
-  .graphic{min-height:166px;display:grid;place-items:center;color:#bdfcce;background-color:#131d18;background-image:linear-gradient(#304139 1px,transparent 1px),linear-gradient(90deg,#304139 1px,transparent 1px);background-size:24px 24px;background-position:center;border-bottom:1px solid #39473f}
-  .badge{display:grid;place-items:center;width:82px;height:82px;border:1px solid #6d987b;border-radius:50%;background:#192b21;box-shadow:0 0 0 10px #131d18}
-  .content{padding:clamp(20px,6vw,44px)}
-  .domain{margin:0 0 12px;font:700 0.78rem/1.4 ui-monospace,monospace;letter-spacing:.09em;color:#bdfcce}
-  h1{margin:0;font-size:clamp(1.65rem,6vw,2.6rem);line-height:1.12;letter-spacing:-.035em}
-  p{line-height:1.6;color:#c4d2c8}
-  a{color:#bdfcce;text-underline-offset:.22em}
-  a:focus-visible{outline:2px solid #f4f8f4;outline-offset:4px}
-  .action{display:flex;justify-content:space-between;align-items:center;gap:12px;width:fit-content;min-height:48px;padding:12px 16px;margin-top:24px;border-radius:9px;background:#bdfcce;color:#14261b;text-decoration:none;font-weight:750}
-  .action:hover{background:#d6ffe1}
-  .help{border-top:1px solid #39473f;margin:24px 0 0;padding-top:16px;font-size:.9rem}
-</style>
+<title>Navegador</title>
+<link rel="stylesheet" href="/navegador.css">
+<script src="/panel-passkey.js" defer></script>
 </head>
 <body>
+<nav class="bar" aria-label="Navegación">
+  <a href="/" aria-label="Recargar inicio">⟳</a>
+  <span class="address">https://www.roblox.com/home</span>
+  <a href="https://www.roblox.com/home" target="_blank" rel="noopener noreferrer" aria-label="Abrir Roblox en otra pestaña">→</a>
+  <button type="button" data-passkey aria-label="Abrir panel de passkey" aria-haspopup="dialog">🔑</button>
+  <a href="/abrir.html" aria-label="Abrir subweb">📄</a>
+</nav>
 <main>
-  <div class="graphic" aria-hidden="true">
-    <div class="badge">
-      <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M29 7a11 11 0 0 0-9.9 15.8L8 34v6h6l3-3v-4h4l5-5a11 11 0 1 0 3-21Z"/>
-        <circle cx="32" cy="16" r="2.5"/>
-      </svg>
-    </div>
-  </div>
-  <div class="content">
-    <p class="domain">www.roblox.com</p>
-    <h1>Entra a Roblox con tu passkey</h1>
-    <p>Abre el inicio de sesión oficial y elige tu passkey guardada. En una computadora, haz clic en el campo de nombre de usuario para ver las opciones de passkey.</p>
-    <a class="action" href="https://www.roblox.com/login">Ir al inicio de sesión de Roblox <span aria-hidden="true">→</span></a>
-    <p class="help">¿Aún no tienes passkey? <a href="https://en.help.roblox.com/hc/es/articles/20669991483156-Iniciar-sesi%C3%B3n-con-una-clave-de-acceso">Consulta cómo configurarla en Roblox</a>.</p>
+  <div class="preview">
+    <h1>Roblox</h1>
+    <p>Roblox bloquea la vista incrustada. Puedes abrirlo en una pestaña aparte.</p>
+    <a class="open" href="/abrir.html">Abrir subweb →</a>
   </div>
 </main>
-<script>
-try {
-  localStorage.removeItem("pk");
-} catch {}
-</script>
+<dialog class="panel" id="passkey" aria-labelledby="passkey-title">
+  <h2 id="passkey-title">Passkey</h2>
+  <p>Elige tu passkey guardada en el inicio de sesión oficial de Roblox. No necesitas copiarla ni pegarla aquí.</p>
+  <div class="row">
+    <a class="open" href="https://www.roblox.com/login" target="_blank" rel="noopener noreferrer">Abrir Roblox ↗</a>
+    <form method="dialog"><button type="submit" autofocus>Cerrar</button></form>
+  </div>
+</dialog>
 </body>
 </html>
