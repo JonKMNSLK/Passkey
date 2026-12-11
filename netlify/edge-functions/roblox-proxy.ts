@@ -1,39 +1,63 @@
-export const config = { path: "/api/*" };
+const AUTH = "https://auth.roblox.com";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-const UPSTREAM = "https://auth.roblox.com";
-
-export default async (req: Request, ctx: any) => {
-  const url = new URL(req.url);
-  const cors: Record<string, string> = {
-    "access-control-allow-origin": url.origin,
-    "access-control-allow-credentials": "true",
-    "access-control-allow-headers": "content-type,accept",
-    "access-control-allow-methods": "GET,POST,OPTIONS",
+function h(cookie: string, csrf: string) {
+  const o: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json, text/plain, */*",
+    "user-agent": UA,
+    origin: "https://www.roblox.com",
+    referer: "https://www.roblox.com/",
   };
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (cookie) o.cookie = cookie;
+  if (csrf) o["x-csrf-token"] = csrf;
+  return o;
+}
 
-  const headers = new Headers(req.headers);
-  headers.delete("origin");
-  headers.delete("referer");
-  headers.set("host", "auth.roblox.com");
+async function getCsrf(cookie: string) {
+  const r = await fetch(`${AUTH}/v2/login`, { method: "POST", headers: h(cookie, ""), body: "{}" });
+  return r.headers.get("x-csrf-token") ?? "";
+}
 
-  const r = await fetch(UPSTREAM + url.pathname.replace(/^\/api/, "") + url.search, {
-    method: req.method,
-    headers,
-    body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
-    redirect: "manual",
+function fixCookies(res: Response) {
+  const raw = (res.headers as any).getSetCookie?.()
+    ?? (res.headers.get("set-cookie") ? [res.headers.get("set-cookie")!] : []);
+  return raw.map((v) => {
+    let out = v.replace(/;\s*domain=[^;]*/gi, "");
+    out = out.replace(/;\s*samesite=[^;]*/gi, "");
+    if (!/;\s*path=/i.test(out)) out += "; Path=/";
+    return out + "; SameSite=Lax; Secure";
   });
+}
 
-  const out = new Headers();
-  r.headers.forEach((v, k) => {
-    if (!["set-cookie", "content-encoding", "content-length", "transfer-encoding"].includes(k)) out.set(k, v);
-  });
+export default async (req: Request) => {
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/^\/api/, "") || "/";
+  const cookie = req.headers.get("cookie") ?? "";
 
-  const jar: string[] =
-    (r.headers as any).getSetCookie?.() ??
-    (r.headers.get("set-cookie") ? [r.headers.get("set-cookie")!] : []);
-  for (const c of jar) out.append("set-cookie", c.replace(/;\s*domain=[^;]+/gi, ""));
+  if (path === "/_cookie") {
+    const m = cookie.match(/\.ROBLOSECURITY=([^;]+)/);
+    return Response.json({ cookie: m ? decodeURIComponent(m[1]) : null });
+  }
+  if (req.method === "OPTIONS") return new Response(null, { status: 204 });
 
-  for (const [k, v] of Object.entries(cors)) out.set(k, v);
-  return new Response(r.body, { status: r.status, headers: out });
+  const body = req.method === "GET" || req.method === "HEAD" ? undefined : await req.text();
+  const target = `${AUTH}${path}${url.search}`;
+  const send = (csrf: string) => fetch(target, { method: req.method, headers: h(cookie, csrf), body });
+
+  let csrf = req.headers.get("x-csrf-token") ?? "";
+  if (!csrf && req.method === "POST") csrf = await getCsrf(cookie);
+
+  let res = await send(csrf);
+  if (res.status === 403) {
+    const fresh = res.headers.get("x-csrf-token");
+    if (fresh && fresh !== csrf) res = await send(fresh);
+  }
+
+  const headers = new Headers();
+  headers.set("content-type", res.headers.get("content-type") ?? "application/json");
+  headers.set("cache-control", "no-store");
+  for (const c of fixCookies(res)) headers.append("set-cookie", c);
+
+  return new Response(await res.text(), { status: res.status, headers });
 };
