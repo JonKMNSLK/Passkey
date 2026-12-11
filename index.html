@@ -2,123 +2,34 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <title>Navegador</title>
-<style>
-  html,body{margin:0;height:100%;background:#0f0f11;font-family:system-ui,sans-serif;color:#e8e8ea}
-  #shell{display:flex;flex-direction:column;height:100%}
-  #bar{display:flex;gap:8px;align-items:center;padding:8px;background:#1f1f22}
-  #bar button,#bar a{background:#2b2b30;border:0;color:#e8e8ea;border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;text-decoration:none}
-  #url{flex:1;min-width:0;background:#121214;border:1px solid #333;color:#e8e8ea;border-radius:8px;padding:9px 12px;font-size:13px}
-  iframe{flex:1;width:100%;border:0;background:#fff}
-  #panel{position:fixed;inset:0;background:#0f0f11f2;display:none;flex-direction:column;padding:12px;box-sizing:border-box;z-index:9;overflow:auto}
-  #panel.on{display:flex}
-  #panel h2{font-size:14px;margin:0 0 8px}
-  #panel textarea{height:180px;background:#121214;color:#d8ffd8;border:1px solid #333;border-radius:8px;padding:10px;font:12px/1.45 ui-monospace,monospace}
-  #panel .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-  #panel .row button{width:auto;height:auto;padding:9px 14px}
-  #panel pre{background:#121214;border:1px solid #333;border-radius:8px;padding:10px;font-size:11px;white-space:pre-wrap;overflow:auto}
-  .ok{color:#5ad46e}.bad{color:#ff6b6b}.muted{color:#8a8a92;font-size:12px}
-  table{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}
-  td{border-bottom:1px solid #26262a;padding:5px;word-break:break-all}
-</style>
-  <a href="/abrir.html">📄</a>
+<link rel="stylesheet" href="/navegador.css">
+<script src="/panel-passkey.js" defer></script>
 </head>
 <body>
-<div id="shell">
-  <div id="bar">
-    <button id="back">←</button>
-    <button id="reload">⟳</button>
-    <input id="url" value="https://www.roblox.com/home" spellcheck="false" autocapitalize="off">
-    <button id="go">→</button>
-    <button id="key">🔑</button>
+<nav class="bar" aria-label="Navegación">
+  <a href="/" aria-label="Recargar inicio">⟳</a>
+  <span class="address">https://www.roblox.com/home</span>
+  <a href="https://www.roblox.com/home" target="_blank" rel="noopener noreferrer" aria-label="Abrir Roblox en otra pestaña">→</a>
+  <button type="button" data-passkey aria-label="Abrir panel de passkey" aria-haspopup="dialog">🔑</button>
+  <a href="/abrir.html" aria-label="Abrir subweb">📄</a>
+</nav>
+<main>
+  <div class="preview">
+    <h1>Roblox</h1>
+    <p>Roblox bloquea la vista incrustada. Puedes abrirlo en una pestaña aparte.</p>
+    <a class="open" href="/abrir.html">Abrir subweb →</a>
   </div>
-  <iframe id="view" src="https://www.roblox.com/home"
-    allow="publickey-credentials-get *; clipboard-write; clipboard-read; fullscreen; autoplay"></iframe>
-</div>
-
-<div id="panel">
-  <h2>Passkey — importar / exportar</h2>
-  <p class="muted">DevTools → ⋮ → More tools → WebAuthn → Export. Pega el JSON aquí.</p>
-  <textarea id="in" spellcheck="false" placeholder='{ "credentials": [ { "credentialId": "...", ... } ] }'></textarea>
+</main>
+<dialog class="panel" id="passkey" aria-labelledby="passkey-title">
+  <h2 id="passkey-title">Passkey</h2>
+  <p>Elige tu passkey guardada en el inicio de sesión oficial de Roblox. No necesitas copiarla ni pegarla aquí.</p>
   <div class="row">
-    <button id="val">Validar</button>
-    <button id="norm">Normalizar</button>
-    <button id="py">Generar Python</button>
-    <button id="dl">Descargar</button>
-    <button id="close">Cerrar</button>
+    <a class="open" href="https://www.roblox.com/login" target="_blank" rel="noopener noreferrer">Abrir Roblox ↗</a>
+    <form method="dialog"><button type="submit" autofocus>Cerrar</button></form>
   </div>
-  <div id="out"></div>
-</div>
-
-<script>
-const $ = id => document.getElementById(id);
-const view = $("view"), url = $("url");
-const goTo = v => { view.src = /^https?:\/\//.test(v) ? v : "https://" + v; };
-$("go").onclick = () => goTo(url.value.trim());
-url.addEventListener("keydown", e => { if (e.key === "Enter") goTo(url.value.trim()); });
-$("back").onclick = () => { try { view.contentWindow.history.back(); } catch (_) {} };
-$("reload").onclick = () => { view.src = view.src; };
-$("key").onclick = () => $("panel").classList.add("on");
-$("close").onclick = () => $("panel").classList.remove("on");
-
-const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
-const REQ = ["credentialId","privateKey","rpId","signCount","userHandle","userName","isResidentCredential"];
-function parse() {
-  const raw = $("in").value.trim();
-  if (!raw) throw new Error("vacío");
-  const o = JSON.parse(raw);
-  const l = Array.isArray(o) ? o : (o.credentials || [o]);
-  if (!l.length) throw new Error("sin credenciales");
-  return l;
-}
-function check(c, i) {
-  const e = [];
-  for (const k of REQ) if (c[k] === undefined || c[k] === null) e.push("falta " + k);
-  if (c.rpId && c.rpId !== "roblox.com") e.push("rpId no es roblox.com");
-  if (c.credentialId && !B64.test(c.credentialId)) e.push("credentialId no es base64");
-  if (c.credentialId && atob(c.credentialId).length !== 32) e.push("credentialId no son 32 bytes");
-  if (c.privateKey) {
-    if (!B64.test(c.privateKey)) e.push("privateKey no es base64");
-    else if (!atob(c.privateKey).startsWith("\x30\x81\x87\x02\x01\x00\x30\x13\x06\x07\x2a\x86\x48\xce\x3d\x02\x01\x06\x08\x2a\x86\x48\xce\x3d\x03\x01\x07")) e.push("privateKey no es PKCS#8 ES256");
-  }
-  if (c.userHandle && !B64.test(c.userHandle)) e.push("userHandle no es base64");
-  if (c.isResidentCredential !== true) e.push("isResidentCredential debe ser true");
-  return { i, user: c.userName || "?", e };
-}
-function render() {
-  let l; try { l = parse(); } catch (err) { $("out").innerHTML = '<p class="bad">JSON inválido: ' + err.message + "</p>"; return null; }
-  const r = l.map(check), bad = r.filter(x => x.e.length).length;
-  $("out").innerHTML = r.map(x => "<table><tr><td>credencial " + x.i + "</td><td class='" + (x.e.length?"bad":"ok") + "'>" + (x.e.length ? x.e.join(" · ") : "correcta") + "</td></tr><tr><td>cuenta</td><td>" + x.user + "</td></tr></table>").join("") +
-    "<p class='" + (bad?"bad":"ok") + "'>" + (l.length - bad) + "/" + l.length + " válidas</p>";
-  return bad ? null : l;
-}
-$("val").onclick = render;
-$("norm").onclick = () => {
-  let l; try { l = parse(); } catch { return; }
-  $("in").value = JSON.stringify({ credentials: l.map(c => ({
-    backupEligibility: !!c.backupEligibility, backupState: !!c.backupState,
-    credentialId: c.credentialId, isResidentCredential: c.isResidentCredential !== false,
-    privateKey: c.privateKey, rpId: c.rpId || "roblox.com",
-    signCount: Number.isInteger(c.signCount) ? c.signCount : 1,
-    userDisplayName: c.userDisplayName || c.userName || "",
-    userHandle: c.userHandle, userName: c.userName || c.userDisplayName || ""
-  })) }, null, 2);
-  render();
-};
-$("py").onclick = () => {
-  const l = render(); if (!l) return;
-  $("out").insertAdjacentHTML("beforeend", "<pre>import json\nfrom selenium import webdriver\n\ncreds_json = json.loads(\"\"\"\n" +
-    JSON.stringify({ credentials: l }, null, 2) + "\n\"\"\")\n\ndriver = webdriver.Chrome()\ndriver.execute_cdp_cmd(\"WebAuthn.enable\", {\"enableUI\": True})\nauth = driver.execute_cdp_cmd(\"WebAuthn.addVirtualAuthenticator\", {\"options\": {\"protocol\": \"ctap2\", \"transport\": \"internal\", \"hasResidentKey\": True, \"hasUserVerification\": True, \"isUserVerified\": True, \"automaticPresenceSimulation\": True}})\nfor cred in creds_json[\"credentials\"]:\n    driver.execute_cdp_cmd(\"WebAuthn.addCredential\", {\"authenticatorId\": auth[\"authenticatorId\"], \"credential\": cred})\n    print(\"PASSKEY LOADED FOR USER\", cred.get(\"userName\"))\ndriver.get(\"https://www.roblox.com/login\")\ninput(\"Press Enter to close...\")</pre>");
-};
-$("dl").onclick = () => {
-  const l = parse();
-  const b = new Blob([JSON.stringify({ credentials: l }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(b);
-  a.download = (l[0].userName || "passkey") + ".json";
-  a.click(); URL.revokeObjectURL(a.href);
-};
-</script>
+</dialog>
 </body>
 </html>
