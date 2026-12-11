@@ -2,11 +2,6 @@
   publish = "."
 
 [[redirects]]
-  from = "/abrir.html"
-  to = "/index.html"
-  status = 200
-
-[[redirects]]
   from = "/abrir"
-  to = "/index.html"
+  to = "/abrir.html"
   status = 200
